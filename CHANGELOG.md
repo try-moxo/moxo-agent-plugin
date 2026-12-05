@@ -2,6 +2,11 @@
 
 All notable changes to this plugin will be documented here.
 
+## 1.5.0
+
+- New skill, `templates-in-git`: keeps Moxo templates as YAML files in a repository with the Moxo command line (`@moxo/cli`). It pulls a template, shows what an edit changes before saving it, pushes it to the draft, tests and publishes on your yes, and sets up CI that checks template changes in pull requests and saves them on merge. A push from a file someone else has changed since is refused; the skill pulls again rather than overwrite their work.
+- README: a **Templates in your repository** section.
+
 ## 1.4.0
 
 - build-a-template sends `draftRevision` as `baseVersion`; `version` is the published version number.

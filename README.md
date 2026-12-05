@@ -2,7 +2,7 @@
 
 Plugin that connects AI agents in Cursor, Claude Code and Codex to [Moxo](https://moxo.com) through Moxo's hosted [Model Context Protocol](https://modelcontextprotocol.io/) server at `https://api.moxo.com/mcp-server`. Nothing runs on your machine.
 
-Moxo is a workflow platform for business processes that run across teams and clients. With this plugin an agent can see which flows need attention, read where a flow stands, start a flow from a template, complete steps, and send reminders, all in the signed-in user's Moxo organization. It can also help you design a new process and build it as a Moxo template. Five skills turn the most common requests into a repeatable routine.
+Moxo is a workflow platform for business processes that run across teams and clients. With this plugin an agent can see which flows need attention, read where a flow stands, start a flow from a template, complete steps, and send reminders, all in the signed-in user's Moxo organization. It can also help you design a new process and build it as a Moxo template. Six skills turn the most common requests into a repeatable routine, and one of them keeps templates as files in your repository with the Moxo command line.
 
 ## Before you install
 
@@ -70,6 +70,7 @@ If your client can't send a header, run Moxo's npm package [`@moxo/mcp-server`](
 | `flow-status-report` | "How are the Acme flows doing this month?" A report for one client or one template over a date range: what started, finished, is stuck, and what happened. |
 | `design-a-process` | "Help me set up vendor onboarding." Talks the process through in your words first (who, steps, decisions, deadlines, what happens when something is late or rejected), then shows how Moxo would run it and builds only after you say yes. |
 | `build-a-template` | "Add a finance approval to the invoice template." Builds or changes a template as a draft, checks it, gives you a link and a test run, and publishes only when you say so. |
+| `templates-in-git` | "Put our Moxo templates in this repo." Pulls templates into YAML files with the Moxo command line (`@moxo/cli`), shows what an edit changes before saving it, pushes it to the draft, and sets up CI that checks template changes in pull requests and saves them on merge. |
 
 The first three skills build on the server's three prompts (`/show_my_attention`, `/start_flow_for`, `/flow_activity_summary`), which you can still run on their own.
 
@@ -86,6 +87,19 @@ With a personal access token the agent builds as you: only what you could build 
 Every change to a template goes to a draft, never straight to live work. The agent checks the draft after each change and fixes what it can, then gives you a link to open it in Moxo and offers a test run: you get the emails, marked [TEST], and the run stays out of live work and reports. It publishes only when you say yes.
 
 The agent never asks for passwords, keys or tokens. When something needs a person in Moxo, such as connecting an app or adding a secret, it tells you what to do and gives you the link.
+
+## Templates in your repository
+
+The `templates-in-git` skill runs the Moxo command line, [`@moxo/cli`](https://www.npmjs.com/package/@moxo/cli) (Node.js 20 or later), for teams that keep templates next to their code:
+
+```
+npx @moxo/cli login                       # sign in in the browser
+npx @moxo/cli templates pull tpl_123      # the draft as a YAML file
+npx @moxo/cli templates plan <file>       # what an edit changes; nothing saved
+npx @moxo/cli templates push <file>       # save it to the draft
+```
+
+A push changes only the draft, and it is refused if someone changed the template since you pulled, so nobody's work is overwritten. In CI, the command line uses the personal access token of whoever owns the pipeline, saved as a secret named `MOXO_TOKEN`. Guide: https://developers.moxo.com/docs/guides/moxo-cli
 
 ## MCP
 
@@ -149,6 +163,7 @@ The server also offers three prompts (`/show_my_attention`, `/flow_activity_summ
 
 - Moxo MCP server: https://developers.moxo.com/docs/mcp
 - npm package: https://www.npmjs.com/package/@moxo/mcp-server
+- Moxo command line: https://www.npmjs.com/package/@moxo/cli
 - Moxo REST API: https://developers.moxo.com/docs
 - Server URL: https://api.moxo.com/mcp-server
 
