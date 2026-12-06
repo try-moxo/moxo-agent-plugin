@@ -33,12 +33,6 @@
         "api.sg.moxo.com"
       ],
       "default": "api.moxo.com"
-    },
-    "moxo_api_token": {
-      "type": "string",
-      "title": "Moxo API token",
-      "description": "Optional. Leave empty to sign in with your browser. A personal access token (starts with mxo_pat_) from Moxo under Settings → Personal access tokens. It works only in your organization's region.",
-      "sensitive": true
     }
   }
 }

@@ -27,24 +27,11 @@
     "automation",
     "moxo"
   ],
-  "variables": {
-    "type": "object",
-    "properties": {
-      "MOXO_API_TOKEN": {
-        "type": "string",
-        "title": "Moxo API token",
-        "description": "Optional. Leave empty to sign in with your browser. A personal access token (starts with mxo_pat_) from Moxo under Settings → Personal access tokens. It works only in your organization's region."
-      }
-    }
-  },
   "skills": "./skills/",
   "mcpServers": {
     "moxo": {
       "type": "http",
-      "url": "https://api.moxo.com/mcp-server",
-      "headers": {
-        "Authorization": "Bearer ${MOXO_API_TOKEN}"
-      }
+      "url": "https://api.moxo.com/mcp-server"
     }
   }
 }

@@ -20,7 +20,7 @@ You choose two things, once: your region, and how you sign in.
 **Sign in.** Two ways:
 
 1. **Your browser (the default).** The first time the app connects, it opens a Moxo page. Pick your organization and click **Approve**. Nothing to copy or paste.
-2. **A personal access token,** when there's no browser: CI, scripts, a remote machine. Create one in Moxo under **Settings → Personal access tokens**. It starts with `mxo_pat_` and works only in your organization's region. Keep it in the app's secure field or an environment variable, never on a command line or in a chat.
+2. **A personal access token,** when there's no browser: CI, scripts, a remote machine. Create one in Moxo under **Settings → Personal access tokens**. It starts with `mxo_pat_` and works only in your organization's region. Keep it in an environment variable named `MOXO_API_TOKEN`, never on a command line or in a chat: add the line `export MOXO_API_TOKEN="<your token>"` to your shell profile (for example `~/.zshrc`) in an editor, then open a new terminal. In CI, save it as a secret.
 
 ## Install in Claude Code
 
@@ -33,9 +33,15 @@ Add this repository as a plugin marketplace, then install the plugin from it:
 
 From a terminal, the same steps are `claude plugin marketplace add try-moxo/moxo-agent-plugin` and `claude plugin install moxo@moxo`.
 
-When the plugin is enabled, Claude Code asks for your **Region** (US unless you pick another). Leave **Moxo API token** empty to sign in with your browser: run `/mcp`, choose `moxo` and sign in. To use a token instead, paste it into that field. Claude Code keeps it in the macOS Keychain, or in its own credentials file on systems without one, never in `settings.json`. To change either later, run `/plugin configure moxo@moxo`. Uninstalling the plugin deletes the saved token.
+When the plugin is enabled, Claude Code asks for your **Region** (US unless you pick another). Then sign in with your browser: run `/mcp`, choose `moxo` and sign in. To change the region later, run `/plugin configure moxo@moxo`. The Region setting needs Claude Code 2.1.271 or later.
 
-The Region setting needs Claude Code 2.1.271 or later.
+To use a token instead, set `MOXO_API_TOKEN` (see **Connect**) and add Moxo yourself, with your region's address. The single quotes keep `${MOXO_API_TOKEN}` as a name; Claude Code reads the token from your environment each time it connects.
+
+```bash
+claude mcp add-json --scope user moxo '{"type":"http","url":"https://api.moxo.com/mcp-server","headers":{"Authorization":"Bearer ${MOXO_API_TOKEN}"}}'
+```
+
+Then turn off the plugin's own Moxo server in `/mcp`, so only one connects.
 
 ## Install in Cursor
 
@@ -43,9 +49,9 @@ The Region setting needs Claude Code 2.1.271 or later.
 2. Search for **Moxo**.
 3. Click **Install**.
 
-Or run `/add-plugin moxo` in chat. Sign in with your browser when Cursor asks. To use a token instead, set **Moxo API token** in **Dashboard → Plugins → Configure**.
+Or run `/add-plugin moxo` in chat. Sign in with your browser when Cursor asks.
 
-The plugin connects to the US. Outside the US, add Moxo yourself in `~/.cursor/mcp.json` with your region's address, then turn off the plugin's `moxo` server in **Cursor Settings → MCP**:
+The plugin connects to the US. Outside the US, or to use a token, add Moxo yourself in `~/.cursor/mcp.json` with your region's address, then turn off the plugin's `moxo` server in **Cursor Settings → MCP**:
 
 ```json
 {
@@ -57,7 +63,7 @@ The plugin connects to the US. Outside the US, add Moxo yourself in `~/.cursor/m
 }
 ```
 
-To use a token there, add `"headers": { "Authorization": "Bearer ${env:MOXO_API_TOKEN}" }` and set `MOXO_API_TOKEN` in your environment.
+For a token, set `MOXO_API_TOKEN` (see **Connect**) and add `"headers": { "Authorization": "Bearer ${env:MOXO_API_TOKEN}" }` to that entry.
 
 ## Install in Codex
 
@@ -77,7 +83,7 @@ To use a token there, add `"headers": { "Authorization": "Bearer ${env:MOXO_API_
 
 3. Sign in with your browser: `codex mcp login moxo`.
 
-To use a token instead, add the line `export MOXO_API_TOKEN="<your token>"` to your shell profile (for example `~/.zshrc`) in an editor, then open a new terminal. Outside the US, also add `bearer_token_env_var = "MOXO_API_TOKEN"` under `[mcp_servers.moxo]`. `codex mcp list` then shows `MOXO_API_TOKEN` under **Bearer Token Env Var**.
+To use a token instead, set `MOXO_API_TOKEN` (see **Connect**) and start Codex from a new terminal. Outside the US, also add `bearer_token_env_var = "MOXO_API_TOKEN"` under `[mcp_servers.moxo]`. `codex mcp list` then shows `MOXO_API_TOKEN` under **Bearer Token Env Var**.
 
 The plugin brings the Moxo server and the skills. If you added Moxo by hand with `codex mcp add moxo` before, remove that first with `codex mcp remove moxo`. If you added this marketplace before version 1.3.0, run `codex plugin marketplace upgrade moxo` before `codex plugin add`.
 
@@ -138,8 +144,8 @@ Every client connects to your region's server (see **Connect**) over Streamable 
 
 | Client | Configuration | Region | Token, if you use one |
 | --- | --- | --- | --- |
-| Claude Code | `.mcp.json` (via `.claude-plugin/plugin.json`) | The plugin's **Region** option builds the address | The plugin's optional `moxo_api_token` option |
-| Cursor | `mcpServers` in `.cursor-plugin/plugin.json` | US; other regions in `~/.cursor/mcp.json` | The plugin's optional `MOXO_API_TOKEN` variable, in **Dashboard → Plugins → Configure** |
+| Claude Code | `.mcp.json` (via `.claude-plugin/plugin.json`) | The plugin's **Region** option builds the address | `MOXO_API_TOKEN`, in a server you add with `claude mcp add-json` |
+| Cursor | `mcpServers` in `.cursor-plugin/plugin.json` | US; other regions in `~/.cursor/mcp.json` | `MOXO_API_TOKEN`, in a server you add in `~/.cursor/mcp.json` |
 | Codex | `.codex-mcp.json` (via `.codex-plugin/plugin.json`) | US; other regions in `~/.codex/config.toml` | The `MOXO_API_TOKEN` environment variable |
 | Other clients | Your client's MCP settings | Your region's address | Your client's MCP settings |
 

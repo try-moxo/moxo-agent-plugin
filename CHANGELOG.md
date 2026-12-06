@@ -5,7 +5,8 @@ All notable changes to this plugin will be documented here.
 ## 1.6.0
 
 - Region: US (the default), EU, Australia or Singapore. In Claude Code it is the plugin's **Region** setting, asked for when the plugin is enabled, and it picks the server address (`api.moxo.com`, `api.eu.moxo.com`, `api.au.moxo.com` or `api.sg.moxo.com`, each with `/mcp-server`). It needs Claude Code 2.1.271 or later. Cursor and Codex stay on the US address; the README gives the lines for the other regions.
-- Browser sign-in is the default: pick your organization in Moxo and click Approve. The token is now optional in all three apps (Claude Code `moxo_api_token`, Cursor `MOXO_API_TOKEN`, Codex `MOXO_API_TOKEN`); leave it empty to sign in with your browser.
+- Browser sign-in is the default: pick your organization in Moxo and click Approve. In Claude Code and Cursor the plugin's server always signs in with your browser, so the **Moxo API token** field is gone: an app sends a token whenever the field exists, even an empty one, and then can't offer browser sign-in. In Codex the token stays optional (`MOXO_API_TOKEN`); without it, `codex mcp login moxo` signs in with your browser.
+- If you used the token field: after updating, sign in with your browser once. To keep using a token, put it in your environment as `MOXO_API_TOKEN` and add Moxo by hand, as the README shows for each app.
 - README: a **Connect** section with the two ways to sign in, the region addresses, and notes for Codex outside the US and for Claude and Claude Desktop (a custom connector at the region's address). Personal access tokens are under **Settings → Personal access tokens**.
 - `templates-in-git` signs in outside the US with `moxo login --region eu` (or `au`, `sg`), and CI sets `MOXO_HOST` for those regions.
 
