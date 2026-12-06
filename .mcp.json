@@ -2,10 +2,7 @@
   "mcpServers": {
     "moxo": {
       "type": "http",
-      "url": "https://api.moxo.com/mcp-server",
-      "headers": {
-        "Authorization": "Bearer ${user_config.moxo_api_token}"
-      }
+      "url": "https://${user_config.moxo_region}/mcp-server"
     }
   }
 }

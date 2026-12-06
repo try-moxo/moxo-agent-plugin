@@ -44,9 +44,10 @@ signs in with a token themselves: they create a personal access token in Moxo
 `moxo login --token < token.txt` in their own terminal, then delete the file.
 Tell them the steps; never handle the token yourself.
 
-Each region of Moxo signs in its own organizations. If the sign-in page says
-the organization is in another region, sign in there with the host it names,
-for example `moxo login --host api.eu.moxo.com`.
+Each region of Moxo signs in its own organizations: US (the default), EU,
+Australia and Singapore. If the organization is outside the US, or the sign-in
+page says it is in another region, sign in there with `--region`, for example
+`moxo login --region eu` (`us`, `eu`, `au` or `sg`).
 
 Each sign-in reaches one organization. To work in another one, sign in again
 with `moxo login --profile <name>` and pass `--profile <name>` on each command.
@@ -106,7 +107,8 @@ When the team wants template changes reviewed in pull requests:
   (Settings › Personal access tokens) and adds it as a CI secret named
   `MOXO_TOKEN`. The CLI reads it from that variable. CI acts as that person,
   with their permissions. Let the user add the secret themselves; never handle
-  its value.
+  its value. Outside the US, also set `MOXO_HOST` to the region's address, for
+  example `api.eu.moxo.com`.
 
 Publishing stays a person's step unless the team asks for it in CI.
 

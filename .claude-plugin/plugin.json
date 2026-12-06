@@ -1,7 +1,7 @@
 {
   "name": "moxo",
   "displayName": "Moxo",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Track flows, start workflows, complete steps, and design and build new workflows.",
   "author": {
     "name": "Moxo",
@@ -22,12 +22,17 @@
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "userConfig": {
-    "moxo_api_token": {
+    "moxo_region": {
       "type": "string",
-      "title": "Moxo API token",
-      "description": "A personal access token (starts with mxo_pat_) from Moxo under Settings → API keys → Create Personal Access Token.",
-      "required": true,
-      "sensitive": true
+      "title": "Region",
+      "description": "US api.moxo.com · EU api.eu.moxo.com · Australia api.au.moxo.com · Singapore api.sg.moxo.com",
+      "options": [
+        "api.moxo.com",
+        "api.eu.moxo.com",
+        "api.au.moxo.com",
+        "api.sg.moxo.com"
+      ],
+      "default": "api.moxo.com"
     }
   }
 }

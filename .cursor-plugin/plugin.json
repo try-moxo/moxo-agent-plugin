@@ -1,7 +1,7 @@
 {
   "name": "moxo",
   "displayName": "Moxo",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Track flows, start workflows, complete steps, and design and build new workflows.",
   "author": {
     "name": "Moxo",
@@ -27,27 +27,11 @@
     "automation",
     "moxo"
   ],
-  "variables": {
-    "type": "object",
-    "properties": {
-      "MOXO_API_TOKEN": {
-        "type": "string",
-        "title": "Moxo API token",
-        "description": "A personal access token (starts with mxo_pat_) from Moxo under Settings → API keys → Create Personal Access Token."
-      }
-    },
-    "required": [
-      "MOXO_API_TOKEN"
-    ]
-  },
   "skills": "./skills/",
   "mcpServers": {
     "moxo": {
       "type": "http",
-      "url": "https://api.moxo.com/mcp-server",
-      "headers": {
-        "Authorization": "Bearer ${MOXO_API_TOKEN}"
-      }
+      "url": "https://api.moxo.com/mcp-server"
     }
   }
 }

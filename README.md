@@ -1,21 +1,26 @@
 # Moxo
 
-Plugin that connects AI agents in Cursor, Claude Code and Codex to [Moxo](https://moxo.com) through Moxo's hosted [Model Context Protocol](https://modelcontextprotocol.io/) server at `https://api.moxo.com/mcp-server`. Nothing runs on your machine.
+Plugin that connects AI agents in Cursor, Claude Code and Codex to [Moxo](https://moxo.com) through Moxo's hosted [Model Context Protocol](https://modelcontextprotocol.io/) server. Nothing runs on your machine.
 
 Moxo is a workflow platform for business processes that run across teams and clients. With this plugin an agent can see which flows need attention, read where a flow stands, start a flow from a template, complete steps, and send reminders, all in the signed-in user's Moxo organization. It can also help you design a new process and build it as a Moxo template. Six skills turn the most common requests into a repeatable routine, and one of them keeps templates as files in your repository with the Moxo command line.
 
-## Before you install
+## Connect
 
-You need a **Moxo personal access token**. Create one in Moxo under **Settings → API keys → Create Personal Access Token**. It starts with `mxo_pat_`.
+You choose two things, once: your region, and how you sign in.
 
-## Install in Cursor
+**Region.** US (most organizations), EU, Australia or Singapore. Each region has its own address, and an app connects to one region only. Not sure? Ask your Moxo admin.
 
-1. Open **Cursor Settings → Plugins**.
-2. Search for **Moxo**.
-3. Click **Install**.
-4. In **Dashboard → Plugins → Configure**, set **Moxo API token** to your personal access token.
+| Region | Server address |
+| --- | --- |
+| US | `https://api.moxo.com/mcp-server` |
+| EU | `https://api.eu.moxo.com/mcp-server` |
+| Australia | `https://api.au.moxo.com/mcp-server` |
+| Singapore | `https://api.sg.moxo.com/mcp-server` |
 
-Or run `/add-plugin moxo` in chat.
+**Sign in.** Two ways:
+
+1. **Your browser (the default).** The first time the app connects, it opens a Moxo page. Pick your organization and click **Approve**. Nothing to copy or paste.
+2. **A personal access token,** when there's no browser: CI, scripts, a remote machine. Create one in Moxo under **Settings → Personal access tokens**. It starts with `mxo_pat_` and works only in your organization's region. Keep it in an environment variable named `MOXO_API_TOKEN`, never on a command line or in a chat: add the line `export MOXO_API_TOKEN="<your token>"` to your shell profile (for example `~/.zshrc`) in an editor, then open a new terminal. In CI, save it as a secret.
 
 ## Install in Claude Code
 
@@ -28,36 +33,67 @@ Add this repository as a plugin marketplace, then install the plugin from it:
 
 From a terminal, the same steps are `claude plugin marketplace add try-moxo/moxo-agent-plugin` and `claude plugin install moxo@moxo`.
 
-Claude Code asks for your **Moxo API token** when the plugin is enabled. It keeps the token in the macOS Keychain, or in Claude Code's own credentials file on systems without one, never in `settings.json`. To change it later, run `/plugin configure moxo@moxo`. Uninstalling the plugin deletes the saved token.
+When the plugin is enabled, Claude Code asks for your **Region** (US unless you pick another). Then sign in with your browser: run `/mcp`, choose `moxo` and sign in. To change the region later, run `/plugin configure moxo@moxo`. The Region setting needs Claude Code 2.1.271 or later.
+
+To use a token instead, set `MOXO_API_TOKEN` (see **Connect**) and add Moxo yourself, with your region's address. The single quotes keep `${MOXO_API_TOKEN}` as a name; Claude Code reads the token from your environment each time it connects.
+
+```bash
+claude mcp add-json --scope user moxo '{"type":"http","url":"https://api.moxo.com/mcp-server","headers":{"Authorization":"Bearer ${MOXO_API_TOKEN}"}}'
+```
+
+Then turn off the plugin's own Moxo server in `/mcp`, so only one connects.
+
+## Install in Cursor
+
+1. Open **Cursor Settings → Plugins**.
+2. Search for **Moxo**.
+3. Click **Install**.
+
+Or run `/add-plugin moxo` in chat. Sign in with your browser when Cursor asks.
+
+The plugin connects to the US. Outside the US, or to use a token, add Moxo yourself in `~/.cursor/mcp.json` with your region's address, then turn off the plugin's `moxo` server in **Cursor Settings → MCP**:
+
+```json
+{
+  "mcpServers": {
+    "moxo-eu": {
+      "url": "https://api.eu.moxo.com/mcp-server"
+    }
+  }
+}
+```
+
+For a token, set `MOXO_API_TOKEN` (see **Connect**) and add `"headers": { "Authorization": "Bearer ${env:MOXO_API_TOKEN}" }` to that entry.
 
 ## Install in Codex
 
-Codex reads your token from an environment variable, so the token never goes into Codex's config file.
-
-1. Add your token to your shell profile (for example `~/.zshrc`), so every new terminal has it:
-
-   ```bash
-   export MOXO_API_TOKEN="mxo_pat_..."
-   ```
-
-2. Add this repository as a plugin marketplace, then install the plugin from it:
+1. Add this repository as a plugin marketplace, then install the plugin from it:
 
    ```bash
    codex plugin marketplace add try-moxo/moxo-agent-plugin
    codex plugin add moxo@moxo
    ```
 
-3. Open a new terminal and run `codex mcp list`. The `moxo` row shows `MOXO_API_TOKEN` under **Bearer Token Env Var** and `Bearer token` under **Auth**. Then start Codex from that terminal.
+2. Outside the US, point the server at your region: add these lines to `~/.codex/config.toml`, with your region's address.
+
+   ```toml
+   [mcp_servers.moxo]
+   url = "https://api.eu.moxo.com/mcp-server"
+   ```
+
+3. Sign in with your browser: `codex mcp login moxo`.
+
+To use a token instead, set `MOXO_API_TOKEN` (see **Connect**) and start Codex from a new terminal. Outside the US, also add `bearer_token_env_var = "MOXO_API_TOKEN"` under `[mcp_servers.moxo]`. `codex mcp list` then shows `MOXO_API_TOKEN` under **Bearer Token Env Var**.
 
 The plugin brings the Moxo server and the skills. If you added Moxo by hand with `codex mcp add moxo` before, remove that first with `codex mcp remove moxo`. If you added this marketplace before version 1.3.0, run `codex plugin marketplace upgrade moxo` before `codex plugin add`.
 
+## Claude and Claude Desktop
+
+Add a custom connector with your region's address (for example `https://api.eu.moxo.com/mcp-server`), then sign in with your browser.
+
 ## Other clients
 
-Add Moxo's server to your client's MCP settings: `https://api.moxo.com/mcp-server`, over Streamable HTTP, with this header:
-
-```
-Authorization: Bearer <your personal access token>
-```
+Add your region's address to your client's MCP settings, over Streamable HTTP. A client that supports MCP sign-in opens your browser. Otherwise it sends a token as the header `Authorization: Bearer <token>`, read from the client's secure settings or an environment variable.
 
 If your client can't send a header, run Moxo's npm package [`@moxo/mcp-server`](https://www.npmjs.com/package/@moxo/mcp-server) instead (see **Notes**). The skills in `skills/` follow the [Agent Skills](https://agentskills.io) format, so a client that supports it can load them from this repository.
 
@@ -82,7 +118,7 @@ Describe a process and the agent builds it in Moxo with you. You can ask things 
 - "Build an invoice approval: the requester submits, a manager approves, and anything over $10,000 also goes to finance."
 - "Add a deadline to the vendor review step, then let me try it."
 
-With a personal access token the agent builds as you: only what you could build in Moxo yourself, with the action types on your organization's plan. An org API key builds like an admin. A test run needs a personal access token.
+Signed in as you, with your browser or a personal access token, the agent builds as you: only what you could build in Moxo yourself, with the action types on your organization's plan. An org API key builds like an admin. A test run needs you signed in as yourself, not an org API key.
 
 Every change to a template goes to a draft, never straight to live work. The agent checks the draft after each change and fixes what it can, then gives you a link to open it in Moxo and offers a test run: you get the emails, marked [TEST], and the run stays out of live work and reports. It publishes only when you say yes.
 
@@ -94,45 +130,30 @@ The `templates-in-git` skill runs the Moxo command line, [`@moxo/cli`](https://w
 
 ```
 npx @moxo/cli login                       # sign in in the browser
+npx @moxo/cli login --region eu           # outside the US: eu, au or sg
 npx @moxo/cli templates pull tpl_123      # the draft as a YAML file
 npx @moxo/cli templates plan <file>       # what an edit changes; nothing saved
 npx @moxo/cli templates push <file>       # save it to the draft
 ```
 
-A push changes only the draft, and it is refused if someone changed the template since you pulled, so nobody's work is overwritten. In CI, the command line uses the personal access token of whoever owns the pipeline, saved as a secret named `MOXO_TOKEN`. Guide: https://developers.moxo.com/docs/guides/moxo-cli
+A push changes only the draft, and it is refused if someone changed the template since you pulled, so nobody's work is overwritten. In CI, the command line uses the personal access token of whoever owns the pipeline, saved as a secret named `MOXO_TOKEN`. Outside the US, CI also sets `MOXO_HOST` to the region's address, for example `api.eu.moxo.com`. Guide: https://developers.moxo.com/docs/guides/moxo-cli
 
 ## MCP
 
-Every client connects to the same server, `https://api.moxo.com/mcp-server`, over Streamable HTTP, and sends your token as `Authorization: Bearer <token>`. Each client reads its own configuration:
+Every client connects to your region's server (see **Connect**) over Streamable HTTP. With browser sign-in, the client signs in through Moxo's sign-in page. With a token, it sends `Authorization: Bearer <token>`. Each client reads its own configuration:
 
-| Client | Configuration | Token comes from |
-| --- | --- | --- |
-| Cursor | `mcpServers` in `.cursor-plugin/plugin.json` | The plugin's `MOXO_API_TOKEN` variable, set in **Dashboard → Plugins → Configure** |
-| Claude Code | `.mcp.json` (via `.claude-plugin/plugin.json`) | The plugin's `moxo_api_token` option, asked for when the plugin is enabled |
-| Codex | `.codex-mcp.json` (via `.codex-plugin/plugin.json`) | The `MOXO_API_TOKEN` environment variable |
-| Other clients | Your client's MCP settings | Your client's MCP settings (see above) |
-
-This is the Cursor configuration:
-
-```json
-{
-  "mcpServers": {
-    "moxo": {
-      "type": "http",
-      "url": "https://api.moxo.com/mcp-server",
-      "headers": {
-        "Authorization": "Bearer ${MOXO_API_TOKEN}"
-      }
-    }
-  }
-}
-```
+| Client | Configuration | Region | Token, if you use one |
+| --- | --- | --- | --- |
+| Claude Code | `.mcp.json` (via `.claude-plugin/plugin.json`) | The plugin's **Region** option builds the address | `MOXO_API_TOKEN`, in a server you add with `claude mcp add-json` |
+| Cursor | `mcpServers` in `.cursor-plugin/plugin.json` | US; other regions in `~/.cursor/mcp.json` | `MOXO_API_TOKEN`, in a server you add in `~/.cursor/mcp.json` |
+| Codex | `.codex-mcp.json` (via `.codex-plugin/plugin.json`) | US; other regions in `~/.codex/config.toml` | The `MOXO_API_TOKEN` environment variable |
+| Other clients | Your client's MCP settings | Your region's address | Your client's MCP settings |
 
 The tool catalogue lives on Moxo's servers, so new tools appear without updating the plugin. Because the connection is plain HTTPS, it also works in cloud agents that can't run local programs.
 
-## What the token can do
+## What the agent can do as you
 
-A personal access token acts as you. The agent can see and do what you can in Moxo, nothing more: someone who isn't an admin sees only their own flows and can't invite internal users. Revoke the token at any time in **Settings → API keys**; the plugin stops working at once.
+Browser sign-in and a personal access token both act as you, in one organization. The agent can see and do what you can in Moxo, nothing more: someone who isn't an admin sees only their own flows and can't invite internal users. Revoke a token at any time in **Settings → Personal access tokens**; the plugin stops working at once.
 
 Write tools (`start_flow`, `complete_step`, `cancel_flow`, and the rest under **Actions** below) change real flows, and the build tools change and publish templates, so keep your client's tool approval on if you want to confirm each one.
 
@@ -165,7 +186,7 @@ The server also offers three prompts (`/show_my_attention`, `/flow_activity_summ
 - npm package: https://www.npmjs.com/package/@moxo/mcp-server
 - Moxo command line: https://www.npmjs.com/package/@moxo/cli
 - Moxo REST API: https://developers.moxo.com/docs
-- Server URL: https://api.moxo.com/mcp-server
+- Server addresses: see **Connect**
 
 Logo is Moxo's app icon.
 
