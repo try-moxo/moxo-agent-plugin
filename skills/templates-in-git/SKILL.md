@@ -38,6 +38,12 @@ Never ask for, accept or paste a password, key or token. If the user pastes a
 token into the chat, don't use or repeat it: suggest they revoke it in Moxo
 under Settings › Personal access tokens.
 
+If `moxo login` says this Moxo doesn't offer browser sign-in yet, the person
+signs in with a token themselves: they create a personal access token in Moxo
+(Settings › Personal access tokens), save it to a file, and run
+`moxo login --token < token.txt` in their own terminal, then delete the file.
+Tell them the steps; never handle the token yourself.
+
 Each region of Moxo signs in its own organizations. If the sign-in page says
 the organization is in another region, sign in there with the host it names,
 for example `moxo login --host api.eu.moxo.com`.
