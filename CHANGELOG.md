@@ -4,7 +4,8 @@ All notable changes to this plugin will be documented here.
 
 ## 1.7.0
 
-- One Moxo address for AI apps. Signed in from the browser, Moxo waits for your yes before a live change. Reads and drafts run at once. A live change (publish, a test run that sends, a template's notifications, complete a step, a reminder, a pause) answers `NEEDS_YES` with a `proposalId`: after your yes in the chat the skill calls `confirm_proposal`, or `decline_proposal` on a no. A start, a change to who does the work, who may start or own a template and how it starts, and ending or skipping work answer `CONFIRM_IN_MOXO` with a link that opens it in Moxo, filled in, for one click.
+- The skills and this README name today's tools (`get_build_context`, `query_steps` with waitingOnMe, `get_flow` views, `start_flow` with mode "test", `list_users`, `add_user`); the old names they used answered "renamed" and cost a turn.
+- One Moxo address for AI apps. Signed in from the browser, Moxo waits for your yes before a live change. Reads and drafts run at once. A live change (publish, a template's notifications, complete a step, a reminder, a pause) answers `NEEDS_YES` with a `proposalId`: after your yes in the chat the skill calls `confirm_proposal`, or `decline_proposal` on a no. A start (a test run that sends included), a meeting with other people, a change to who does the work, who may start or own a template and how it starts, and ending or skipping work answer `CONFIRM_IN_MOXO` with a link that opens it in Moxo, filled in, for one click.
 - `start-flow-for-client` ends with that link: "Ready to start: open this link to check and start it in Moxo." It opens the Start flow dialog with the template, the people and the start fields already filled in.
 - `build-a-template` and `morning-triage` confirm their live changes with `confirm_proposal` after your yes. `templates-in-git` is unchanged: the Moxo command line still publishes directly.
 

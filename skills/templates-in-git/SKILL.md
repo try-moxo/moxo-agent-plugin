@@ -66,7 +66,7 @@ To bring a template in from another organization or a teammate, use
 
 Edit the YAML file. Use the keys already in it; a new step, role or field needs
 its own new key. When you need what a step type takes, ask the MCP server
-(`get_action_type`) or run `moxo help --json`.
+(`get_build_context` with view "action_types") or run `moxo help --json`.
 
 Always run `moxo templates plan <file>` before a push. It compares the file with
 the template in Moxo, runs every check, lists the changes and saves nothing

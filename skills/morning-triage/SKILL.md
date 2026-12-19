@@ -21,15 +21,15 @@ open: it ranks the list, names the one step to take first, and offers to act on 
 
 Make these three calls together. None depends on another.
 
-1. `list_attention_items`: the steps where the user is the current assignee. Each
+1. `query_steps` (waitingOnMe true): the steps where the user is the current assignee. Each
    item has `flowId`, `flowName`, `stepExecutionId`, `stepName`, `dueAt` and
    `isOverdue`.
-2. `list_overdue_flows`: flows past their due date, most overdue first, with
+2. `list_flows` (health "overdue"): flows past their due date, most overdue first, with
    `daysOverdue`.
 3. `get_dashboard_summary`: counts of active flows, overdue flows and flows
    completed today, for one line of context.
 
-`list_attention_items` only works with a personal access token. An organization
+`query_steps` (waitingOnMe true) only works with a personal access token. An organization
 key has no person behind it, so the list comes back empty. If the list is empty,
 say "Nothing is waiting on you" and move on to the overdue flows. Don't guess at
 why it is empty.
@@ -42,7 +42,7 @@ the late step and its `assignees`. Do this for the five most overdue flows at mo
 
 Two groups, at most five items each. Say how many more there are.
 
-- **Needs you.** Items from `list_attention_items`. Overdue first (most days late
+- **Needs you.** Items from `query_steps` (waitingOnMe true). Overdue first (most days late
   first), then due today, then by due date, then items with no due date.
 - **Overdue, waiting on someone else.** Overdue flows with no item in "Needs you".
   Name the late step and who it is waiting on.
@@ -64,11 +64,11 @@ End with one recommendation and the reason for it, in this order of priority:
 
 After the plan, offer the next move. Don't take it.
 
-- **Send a reminder** with `send_reminder` (`flowId`, `stepExecutionId`). Use the
+- **Send a reminder** with `act_on_step` (action "remind") (`flowId`, `stepExecutionId`). Use the
   step's `id` from `query_steps` or the `stepExecutionId` from
-  `list_flow_steps`. A reminder sends a real email or text, so name the person and
+  `get_flow` (view "steps"). A reminder sends a real email or text, so name the person and
   the step and wait for a yes to that exact reminder.
-- **Work on a step**: open it with `get_flow_step` and show what it asks for.
+- **Work on a step**: open it with `get_flow` (view "step") and show what it asks for.
   `complete_step` changes a real flow. Show the answers you will submit and wait
   for a yes first.
 
