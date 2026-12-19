@@ -105,7 +105,10 @@ After building, always show:
 `start_test_run` runs the draft as a practice flow. Every role you don't name is
 assigned to the user, so they see each step as it arrives. Test runs stay out of
 live work and reports. Ask before starting one, and say who will get emails if
-you name other people.
+you name other people. Its emails and app actions really go out, so signed in
+from the browser it waits for the same yes as a publish: it answers `NEEDS_YES`
+with a `proposalId`, and after the user's yes you call `confirm_proposal`. A
+Walkthrough (`simulate: true`) sends nothing and starts at once.
 
 ## 7. Refine by chatting
 
