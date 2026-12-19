@@ -2,6 +2,12 @@
 
 All notable changes to this plugin will be documented here.
 
+## 1.7.0
+
+- One Moxo address for AI apps. Signed in from the browser, Moxo waits for your yes before a live change. Reads and drafts run at once. A live change (publish, complete a step, a reminder, a pause) answers `NEEDS_YES` with a `proposalId`: after your yes in the chat the skill calls `confirm_proposal`, or `decline_proposal` on a no. A start, a change to who does the work, and ending or skipping work answer `CONFIRM_IN_MOXO` with a link that opens it in Moxo, filled in, for one click.
+- `start-flow-for-client` ends with that link: "Ready to start: open this link to check and start it in Moxo." It opens the Start flow dialog with the template, the people and the start fields already filled in.
+- `build-a-template` and `morning-triage` confirm their live changes with `confirm_proposal` after your yes. `templates-in-git` is unchanged: the Moxo command line still publishes directly.
+
 ## 1.6.0
 
 - Region: US (the default), EU, Australia or Singapore. In Claude Code it is the plugin's **Region** setting, asked for when the plugin is enabled, and it picks the server address (`api.moxo.com`, `api.eu.moxo.com`, `api.au.moxo.com` or `api.sg.moxo.com`, each with `/mcp-server`). It needs Claude Code 2.1.271 or later. Cursor and Codex stay on the US address; the README gives the lines for the other regions.

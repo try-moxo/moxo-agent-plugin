@@ -74,6 +74,12 @@ After the plan, offer the next move. Don't take it.
 
 A yes covers one action. Ask again before the next one.
 
+Signed in from the browser, a change answers with error code `NEEDS_YES` and a
+`proposalId`, and waits: after the user's yes to that exact change, call
+`confirm_proposal` with the `proposalId`; on a no, `decline_proposal`. A change
+that answers `CONFIRM_IN_MOXO` is made by the user in Moxo: give them the link
+in its message.
+
 ## Example
 
 ```

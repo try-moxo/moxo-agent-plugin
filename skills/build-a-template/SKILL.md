@@ -121,7 +121,11 @@ under the user's name.
 - Run `check_template` first. Publish only when the status is `ready`.
 - Ask: "Publish Vendor onboarding? New flows will use this version." Only a clear
   yes counts: "yes", "publish it", "go ahead".
-- Call `publish_template`, then share the link.
+- Call `publish_template`, then share the link. Signed in from the browser, it
+  answers with error code `NEEDS_YES` and a `proposalId`: nothing is published
+  yet. Their yes to your question above is the yes it waits for, so call
+  `confirm_proposal` with that `proposalId`. Without a clear yes, call
+  `decline_proposal` instead.
 - To start real work from it, continue with `start-flow-for-client`.
 
 ## Changing an existing template
