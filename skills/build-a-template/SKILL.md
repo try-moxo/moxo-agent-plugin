@@ -28,7 +28,7 @@ because a person walks through the steps.
 
 ## 1. Get oriented
 
-Call `get_organization_overview` first, every time.
+Call `get_build_context` first, every time.
 
 - **What this person may do.** If they can't create templates, or can't change
   this one, or can't publish, say so and stop at what they can do.
@@ -38,10 +38,10 @@ Call `get_organization_overview` first, every time.
 - **What already exists.** Connected apps, secrets and AI agents come back by
   name. Use those names in the template.
 
-For each action type you will use, call `get_action_type` with its `type` (and
+For each action type you will use, call `get_build_context` (view "action_types") with its `type` (and
 `app` for an action on a connected app). It returns the settings, a working
 example and common mistakes. Follow the settings over any other description. Call
-`get_guide` when you need how something works, such as branching or deadlines.
+`search_moxo_docs` (topic) when you need how something works, such as branching or deadlines.
 
 ## 2. Confirm before the first write
 
@@ -53,9 +53,9 @@ create or change a template the user didn't ask for.
 
 ## 3. Build in small batches
 
-- **New template.** Call `create_template` with a `name`, a short `description`
+- **New template.** Call `change_template` (no templateId) with a `name`, a short `description`
   and the first batch of changes: the roles and the first few actions. To start
-  from a `find_examples` result, pass its id as `fromExample`.
+  from a `get_build_context` (view "examples") result, pass its id as `fromExample`.
 - **More changes.** Call `change_template` with the next batch and `baseVersion`
   set to `draftRevision` from the last result.
 - Keep each batch to a few related changes, so a problem is easy to place.
@@ -82,7 +82,7 @@ problems that were already in the template come back in `existingIssues`.
 ## 5. Secrets and things only a person can do
 
 - Never ask for, accept or pass on a password, API key or token. Refer to a
-  secret or a connected app by the name `get_organization_overview` gave. If the
+  secret or a connected app by the name `get_build_context` gave. If the
   user pastes a secret into the chat, don't use or repeat it: ask them to add it
   in Moxo instead, and suggest they change it since it has been shared.
 - `needsAPerson` lists what only a person can do in Moxo: connect an app, add a
@@ -97,15 +97,19 @@ problems that were already in the template come back in `existingIssues`.
 
 After building, always show:
 
-- the outline, from the last result or from `get_template_outline`
+- the outline, from the last result or from `get_template` (view "outline")
 - the link to open the draft in Moxo
 - anything in `needsAPerson`, each with its link
 - an offer to try it: "Want a test run? You'll get the emails, marked [TEST]."
 
-`start_test_run` runs the draft as a practice flow. Every role you don't name is
+`start_flow` (mode "test") runs the draft as a practice flow. Every role you don't name is
 assigned to the user, so they see each step as it arrives. Test runs stay out of
 live work and reports. Ask before starting one, and say who will get emails if
-you name other people.
+you name other people. Its emails and app actions really go out and it puts
+people on a flow, so signed in from the browser it waits like a start: it
+answers `CONFIRM_IN_MOXO` with a link, and the user starts it in Moxo with one
+click. Give them the link. A Walkthrough (`simulate: true`) sends nothing and
+starts at once.
 
 ## 7. Refine by chatting
 
@@ -121,22 +125,26 @@ under the user's name.
 - Run `check_template` first. Publish only when the status is `ready`.
 - Ask: "Publish Vendor onboarding? New flows will use this version." Only a clear
   yes counts: "yes", "publish it", "go ahead".
-- Call `publish_template`, then share the link.
+- Call `publish_template`, then share the link. Signed in from the browser, it
+  answers with error code `NEEDS_YES` and a `proposalId`: nothing is published
+  yet. Their yes to your question above is the yes it waits for, so call
+  `confirm_proposal` with that `proposalId`. Without a clear yes, call
+  `decline_proposal` instead.
 - To start real work from it, continue with `start-flow-for-client`.
 
 ## Changing an existing template
 
 1. Find it with `list_templates`. If several match, ask which.
-2. Call `get_template_outline` first. Use its ids in your changes, and its
+2. Call `get_template` (view "outline") first. Use its ids in your changes, and its
    `draftRevision` as `baseVersion`.
 3. Confirm the change in plain words, then make it, check it and show it as
    above. Changes go to the draft; the published version keeps running until the
    user publishes.
 4. If `change_template` is refused because the template changed since you read it,
-   someone else edited it. Call `get_template_outline` again, rebuild your change
+   someone else edited it. Call `get_template` (view "outline") again, rebuild your change
    on the new draft, and tell the user if their change now clashes with
    someone else's.
-5. To throw away unpublished changes, `discard_draft` returns the draft to the
+5. To throw away unpublished changes, `remove_from_template` (what "draft_changes") returns the draft to the
    published version. It can't be undone, so ask first. It keeps other people's
    changes unless the user agrees to discard those too.
 
@@ -164,4 +172,4 @@ confirm first.
 - **Action type not available:** it isn't on the organization's plan. Say so and
   offer another way to do that part.
 - **Timeout or unclear result:** the change may have gone through. Call
-  `get_template_outline` and look before sending it again.
+  `get_template` (view "outline") and look before sending it again.

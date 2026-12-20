@@ -23,7 +23,7 @@ history.
 
 You need a client or a template (or both), and a date window.
 
-- **Client.** Call `list_external_users` with `search`. Use the person's
+- **Client.** Call `list_users` (kind "external") with `search`. Use the person's
   `accountId`. If several people match, ask which. If the person has no
   `accountId`, flows can't be filtered by client: ask for a template instead, or use
   `search` to find flows by name.

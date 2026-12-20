@@ -23,20 +23,20 @@ starts.
 Starting a flow is real. It can send emails or texts to the people on the first
 steps, and it can't be undone from here (a flow can only be cancelled after).
 
-If the user only wants to try a template, use `start_test_run` instead:
+If the user only wants to try a template, use `start_flow` (mode "test") instead:
 `build-a-template` covers it.
 
 ## 1. Find the person
 
-- Call `list_external_users` with `search` set to the name, email or phone the user
+- Call `list_users` (kind "external") with `search` set to the name, email or phone the user
   gave. If you can't tell whether a name is a person, a template or a flow, call
   `search` instead; each hit has a `type`.
 - One clear match: use it, and show the name and email so the user can catch a
   wrong match.
 - Several matches: show up to three with email and title, and ask which one.
 - No match: ask whether to add them. Adding is a write, so call
-  `create_external_user` only after a yes. It doesn't send a portal invite.
-- Internal people for other roles come from `list_internal_users`.
+  `add_user` (kind "external") only after a yes. It doesn't send a portal invite.
+- Internal people for other roles come from `list_users` (kind "internal").
 
 Never pick between people by guessing.
 
@@ -94,10 +94,18 @@ Call `start_flow` with:
 - `roleAssignments`, keyed by role name. Each value is
   `{ "kind": "contact", "id": "usr_…" }` for an external person or
   `{ "kind": "user", "id": "usr_…" }` for an internal user. Pass each `id` exactly as
-  `list_external_users`, `list_internal_users` or `search` returned it. A role that
+  `list_users` (kind "external"), `list_users` (kind "internal") or `search` returned it. A role that
   holds several people takes an array.
 
-Then report the new flow's name and what happens next.
+If the flow started, report its name and what happens next.
+
+Signed in from the browser, Moxo asks the user to start it themselves:
+`start_flow` answers with error code `CONFIRM_IN_MOXO` and a message that reads
+"Ready to start: open this link to check and start it in Moxo." followed by the
+link (`error.details.openUrl`). Nothing has started yet. End with that message
+and the link: it opens the Start flow dialog filled in with the template, the
+people and the start fields you sent, and one click on **Start** starts it. Do
+not call `start_flow` again.
 
 ## When it fails
 
@@ -105,6 +113,7 @@ Then report the new flow's name and what happens next.
 - **Template not published:** it has to be published in Moxo before it can start.
 - **No access:** the token acts as the user, so if they can't start this template
   in Moxo, the agent can't either.
+- **`CONFIRM_IN_MOXO`:** not a failure. Give the user the message and the link, as in step 5.
 - **Timeout or unclear result:** the flow may have started. Before trying again,
   call `list_flows` with the `templateId` and `startedAfter` set a few minutes back,
   and look for it. Never start twice to be safe.
