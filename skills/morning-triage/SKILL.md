@@ -19,15 +19,17 @@ open: it ranks the list, names the one step to take first, and offers to act on 
 
 ## Gather
 
-Make these three calls together. None depends on another.
+Make these calls together. None depends on another.
 
 1. `query_steps` (waitingOnMe true): the steps where the user is the current assignee. Each
    item has `flowId`, `flowName`, `stepExecutionId`, `stepName`, `dueAt` and
    `isOverdue`.
 2. `list_flows` (health "overdue"): flows past their due date, most overdue first, with
    `daysOverdue`.
-3. `get_dashboard_summary`: counts of active flows, overdue flows and flows
-   completed today, for one line of context.
+3. `get_dashboard_summary`, only if it is in your tool list: counts of active
+   flows, overdue flows and flows completed today, for one line of context.
+   Signed in with your browser, it isn't: skip the counts line and start with
+   "Needs you".
 
 `query_steps` (waitingOnMe true) only works with a personal access token. An organization
 key has no person behind it, so the list comes back empty. If the list is empty,
@@ -84,6 +86,7 @@ in its message.
 
 ```
 Moxo, Monday 9:05. 42 active flows, 6 overdue, 3 completed today.
+(Without get_dashboard_summary, this line is just "Moxo, Monday 9:05.")
 
 Needs you (3)
 - Acme Corp onboarding: Approve engagement letter. 2 days overdue.
