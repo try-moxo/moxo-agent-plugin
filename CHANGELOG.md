@@ -2,6 +2,10 @@
 
 All notable changes to this plugin will be documented here.
 
+## Unreleased
+
+- README: sign in with your browser wherever you can. A token is only for setups with no browser, and there are two kinds: a connection token from Settings → My Conductor → Other AI apps (drafts, and asks before a live change) and a personal access token from Settings → Personal access tokens on plans with the REST API (writes directly).
+
 ## 1.7.0
 
 - The skills and this README name today's tools (`get_build_context`, `query_steps` with waitingOnMe, `get_flow` views, `start_flow` with mode "test", `list_users`, `add_user`); the old names they used answered "renamed" and cost a turn.
