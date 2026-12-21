@@ -122,7 +122,7 @@ Describe a process and the agent builds it in Moxo with you. You can ask things 
 - "Build an invoice approval: the requester submits, a manager approves, and anything over $10,000 also goes to finance."
 - "Add a deadline to the vendor review step, then let me try it."
 
-Signed in as you, with your browser or either kind of token, the agent builds as you: only what you could build in Moxo yourself, with the action types on your organization's plan. An org API key builds like an admin. A test run needs you signed in as yourself, not an org API key.
+On a plan with the REST API, signed in as you with your browser or either kind of token, the agent builds as you: only what you could build in Moxo yourself, with the action types on your organization's plan. An org API key builds like an admin. A test run needs you signed in as yourself, not an org API key. Without the REST API, signing in brings Conductor and running your flows, but not template building.
 
 Every change to a template goes to a draft, never straight to live work. The agent checks the draft after each change and fixes what it can, then gives you a link to open it in Moxo and offers a test run: you get the emails, marked [TEST], and the run stays out of live work and reports. It publishes only when you say yes.
 
