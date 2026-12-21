@@ -34,8 +34,9 @@ If the user only wants to try a template, use `start_flow` (mode "test") instead
 - One clear match: use it, and show the name and email so the user can catch a
   wrong match.
 - Several matches: show up to three with email and title, and ask which one.
-- No match: ask whether to add them. Adding is a write, so call
-  `add_user` (kind "external") only after a yes. It doesn't send a portal invite.
+- No match: ask for their email if the user didn't give it, never guess one.
+  You don't add them first: name them in the start by email (step 5), and
+  Moxo adds them as an external user when the flow starts.
 - Internal people for other roles come from `list_users` (kind "internal").
 
 Never pick between people by guessing.
@@ -73,7 +74,7 @@ Start this flow?
 
 Template:  Client onboarding (v3)
 Name:      Acme Corp onboarding
-Client:    Dana Lee (dana@acme.com)
+Client:    Dana Lee (dana@acme.com, new to Moxo)
 Reviewer:  Sam Ortiz
 Start date: 2026-11-03
 
@@ -90,12 +91,14 @@ Call `start_flow` with:
 
 - `templateId`
 - `name`, if you have one
-- `fieldValues`, keyed by each field's `key` from `get_template`
-- `roleAssignments`, keyed by role name. Each value is
-  `{ "kind": "contact", "id": "usr_…" }` for an external person or
-  `{ "kind": "user", "id": "usr_…" }` for an internal user. Pass each `id` exactly as
-  `list_users` (kind "external"), `list_users` (kind "internal") or `search` returned it. A role that
-  holds several people takes an array.
+- `customFields`, a list of `{ "key": …, "value": … }`, each start field by its
+  `key` from `get_template`
+- `roleAssignments`, a list of `{ "roleId": …, "userId": "usr_…" }`, the role by
+  its name or key from `get_template`. Pass each `userId` exactly as `list_users`
+  or `search` returned it. Someone not in Moxo goes in by email instead:
+  `{ "roleId": "Client", "email": "dana@acme.com" }`; the start adds them and
+  lists them under `addedUsers`. A role internal users fill takes only people
+  already in Moxo. Repeat a role for several people.
 
 If the flow started, report its name and what happens next.
 
