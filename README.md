@@ -17,10 +17,14 @@ You choose two things, once: your region, and how you sign in.
 | Australia | `https://api.au.moxo.com/mcp-server` |
 | Singapore | `https://api.sg.moxo.com/mcp-server` |
 
-**Sign in.** Two ways:
+**Sign in with your browser.** Use this wherever you can. The first time the app connects, it opens a Moxo page. Pick your organization and click **Approve**. Nothing to copy or paste.
 
-1. **Your browser (the default).** The first time the app connects, it opens a Moxo page. Pick your organization and click **Approve**. Nothing to copy or paste.
-2. **A personal access token,** when there's no browser: CI, scripts, a remote machine. Create one in Moxo under **Settings → Personal access tokens**. It starts with `mxo_pat_` and works only in your organization's region. Keep it in an environment variable named `MOXO_API_TOKEN`, never on a command line or in a chat: add the line `export MOXO_API_TOKEN="<your token>"` to your shell profile (for example `~/.zshrc`) in an editor, then open a new terminal. In CI, save it as a secret.
+**A token, only where there's no browser:** CI, scripts, a remote machine. Two kinds, both made in Moxo and both acting as you:
+
+- **A connection token** (`mxo_cmcp_…`), from **Settings → My Conductor → Other AI apps → Use a token instead**. It works like signing in: the agent reads and drafts, and changes live work only after you say yes.
+- **A personal access token** (`mxo_pat_…`), from **Settings → Personal access tokens**, on plans with the REST API. It writes directly, with exactly your access.
+
+A token works only in your organization's region. Keep it in an environment variable named `MOXO_API_TOKEN`, never on a command line or in a chat: add the line `export MOXO_API_TOKEN="<your token>"` to your shell profile (for example `~/.zshrc`) in an editor, then open a new terminal. In CI, save it as a secret.
 
 ## Install in Claude Code
 
@@ -118,7 +122,7 @@ Describe a process and the agent builds it in Moxo with you. You can ask things 
 - "Build an invoice approval: the requester submits, a manager approves, and anything over $10,000 also goes to finance."
 - "Add a deadline to the vendor review step, then let me try it."
 
-Signed in as you, with your browser or a personal access token, the agent builds as you: only what you could build in Moxo yourself, with the action types on your organization's plan. An org API key builds like an admin. A test run needs you signed in as yourself, not an org API key.
+Signed in as you, with your browser or either kind of token, the agent builds as you: only what you could build in Moxo yourself, with the action types on your organization's plan. An org API key builds like an admin. A test run needs you signed in as yourself, not an org API key.
 
 Every change to a template goes to a draft, never straight to live work. The agent checks the draft after each change and fixes what it can, then gives you a link to open it in Moxo and offers a test run: you get the emails, marked [TEST], and the run stays out of live work and reports. It publishes only when you say yes.
 
@@ -153,7 +157,7 @@ The tool catalogue lives on Moxo's servers, so new tools appear without updating
 
 ## What the agent can do as you
 
-Browser sign-in and a personal access token both act as you, in one organization. The agent can see and do what you can in Moxo, nothing more: someone who isn't an admin sees only their own flows and can't invite internal users. Revoke a token at any time in **Settings → Personal access tokens**; the plugin stops working at once.
+Browser sign-in and both kinds of token act as you, in one organization. The agent can see and do what you can in Moxo, nothing more: someone who isn't an admin sees only their own flows and can't invite internal users. Signed in with your browser or a connection token, it drafts and asks before it changes live work; with a personal access token it writes directly. Disconnect an app or a connection token at any time in **Settings → My Conductor → Other AI apps**, and revoke a personal access token in **Settings → Personal access tokens**; the plugin stops working at once.
 
 Write tools (`start_flow`, `complete_step`, `cancel_flow`, and the rest under **Actions** below) change real flows, and the build tools change and publish templates, so keep your client's tool approval on if you want to confirm each one.
 
