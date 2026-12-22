@@ -2,7 +2,7 @@
 
 Plugin that connects AI agents in Cursor, Claude Code and Codex to [Moxo](https://moxo.com) through Moxo's hosted [Model Context Protocol](https://modelcontextprotocol.io/) server. Nothing runs on your machine.
 
-Moxo is a workflow platform for business processes that run across teams and clients. With this plugin an agent can see which flows need attention, read where a flow stands, start a flow from a template, complete steps, and send reminders, all in the signed-in user's Moxo organization. It can also help you design a new process and build it as a Moxo template. Six skills turn the most common requests into a repeatable routine, and one of them keeps templates as files in your repository with the Moxo command line.
+Moxo is a workflow platform for business processes that run across teams and clients. With this plugin an agent can send a form, an e-signature, a file request or an approval to anyone, by name and email, and tell you what came back. It can also see which flows need attention, read where a flow stands, start a flow from a template, complete steps, and send reminders, all in the signed-in user's Moxo organization, and help you design a new process and build it as a Moxo template. Seven skills turn the most common requests into a repeatable routine, and one of them keeps templates as files in your repository with the Moxo command line.
 
 ## Connect
 
@@ -105,6 +105,7 @@ If your client can't send a header, run Moxo's npm package [`@moxo/mcp-server`](
 
 | Skill | Use it for |
 | --- | --- |
+| `send-an-action` | "Get Maya Chen to sign this engagement letter by Friday." Finds the person or names someone new by name and email, picks the type, attaches the PDF, shows Moxo's summary of the send and sends only on your yes. Later it says who opened it, what is done, the answers and the signed copy, and reminds or cancels on your yes. |
 | `morning-triage` | "What needs me in Moxo?" Lists the steps waiting on you and the overdue flows, picks the one thing to do first, and offers reminders. |
 | `start-flow-for-client` | "Start onboarding for Acme." Finds the person and the right template, fills every role and start field, and starts the flow only after you say yes to a summary. |
 | `flow-status-report` | "How are the Acme flows doing this month?" A report for one client or one template over a date range: what started, finished, is stuck, and what happened. |
@@ -112,7 +113,22 @@ If your client can't send a header, run Moxo's npm package [`@moxo/mcp-server`](
 | `build-a-template` | "Add a finance approval to the invoice template." Builds or changes a template as a draft, checks it, gives you a link and a test run, and publishes only when you say so. |
 | `templates-in-git` | "Put our Moxo templates in this repo." Pulls templates into YAML files with the Moxo command line (`@moxo/cli`), shows what an edit changes before saving it, pushes it to the draft, and sets up CI that checks template changes in pull requests and saves them on merge. |
 
-The first three skills build on the server's three prompts (`/show_my_attention`, `/start_flow_for`, `/flow_activity_summary`), which you can still run on their own.
+`send-an-action`, `morning-triage`, `start-flow-for-client` and `flow-status-report` build on the server's prompts (`/send_an_action`, `/show_my_attention`, `/start_flow_for`, `/flow_activity_summary`), which you can still run on their own.
+
+## Send actions
+
+Ask for what you need in your own words. You can ask things like:
+
+- "Get a signature on this PDF from a client."
+- "Send Ravi Patel at ravi@patelco.com a W-9 file request and the engagement details form, due next Friday."
+- "Who hasn't signed yet? Chase them."
+- "What came back from Maya?"
+
+The person gets an email with a link and does it in their browser, without an account. Someone not yet in Moxo is added when the send goes out. Before anything is sent, Moxo writes the whole send (who, with every email, what, the document, the due date and who it comes from) and the agent shows it to you as it is. Your own action goes out when you say yes in the chat; the agent then shows who got it, with a link to see it as they will. A send into a shared conversation or with a payment opens in Moxo for you to confirm there.
+
+When it is done, the agent reads the answers and the files back to you: the signed PDF and its certificate as links that last 10 minutes, and sensitive answers masked (`ending 4821`). Reminders and cancels ask for your yes too.
+
+No Moxo account yet? In the US, the browser sign-in page lets you create your organization and come straight back to your chat.
 
 ## Build workflows
 
@@ -159,23 +175,25 @@ The tool catalogue lives on Moxo's servers, so new tools appear without updating
 
 Browser sign-in and both kinds of token act as you, in one organization. The agent can see and do what you can in Moxo, nothing more: someone who isn't an admin sees only their own flows and can't invite internal users. Signed in with your browser or a connection token, it drafts and asks before it changes live work; with a personal access token it writes directly. Disconnect an app or a connection token at any time in **Settings → My Conductor → Other AI apps**, and revoke a personal access token in **Settings → Personal access tokens**; the plugin stops working at once.
 
-Write tools (`start_flow`, `complete_step`, `cancel_flow`, and the rest under **Actions** below) change real flows, and the build tools change and publish templates, so keep your client's tool approval on if you want to confirm each one.
+Write tools (`send_action`, `start_flow`, `complete_step` and the rest below) change real work, and the build tools change and publish templates, so keep your client's tool approval on if you want to confirm each one.
 
 ## What agents can do
 
-| Category | Tools |
-| --- | --- |
-| Your work | `query_steps` (waitingOnMe true), `list_flows` (health "overdue"), `get_dashboard_summary` |
-| Flows | `list_flows`, `get_flow` (views "summary", "steps", "step", "messages", "history", "files"), `query_steps` |
-| Templates | `list_templates`, `get_template` |
-| People | `list_users` (kind "external" or "internal"), `get_user` |
-| Search, reports and history | `search`, `get_report`, `query_audit_trail`, `get_me` |
-| Actions | `start_flow`, `complete_step`, `act_on_step` (remind, reassign, skip and more), `add_step`, `get_upload_link` (target "flow_step"), `post_flow_message`, `manage_flow` (pause, archive and more), `cancel_flow`, `add_user` (kind "external" or "internal") |
-| Learn Moxo | `search_moxo_docs`, `get_build_context` (views "examples", "action_types") |
-| Build templates | `change_template` (create, change, restore a version), `check_template`, `get_template` (views "outline", "file", "versions"), `get_upload_link`, `start_flow` (mode "test"), `remove_from_template` (what "draft_changes"), `publish_template` |
-| Template setup | `manage_template_settings`, `manage_template_triggers`, `manage_agent`, `manage_data_table` |
+Signed in with your browser or a connection token, the tools follow what your organization works with:
 
-The server also offers three prompts (`/show_my_attention`, `/flow_activity_summary`, `/start_flow_for`) and resources for flows and your attention queue. The hosted server is the source of truth for tool names and schemas; new tools appear without reinstalling the plugin.
+| Category | Tools | Who gets them |
+| --- | --- | --- |
+| Send actions | `send_action`, `send_action_plan`, `add_action_file`, `get_action`, `find_my_actions`, `remind_actions`, `cancel_action` | Everyone |
+| Your work and the yes | `what_needs_me`, `confirm_proposal`, `decline_proposal`, `ask_conductor`, `get_conductor_turn` | Everyone |
+| Find and learn | `search`, `get_me`, `list_users`, `search_moxo_docs` | Everyone |
+| Read flows | `list_flows`, `get_flow` (views "summary", "steps", "step", "messages", "history", "files"), `query_steps` | Organizations that run flows |
+| Run flows | `start_flow`, `complete_step`, `act_on_step` (remind, reassign, skip and more), `add_step`, `edit_step`, `manage_flow` (pause, archive and more), `post_flow_message` | Organizations that run flows |
+| Build templates | `get_build_context`, `list_templates`, `get_template`, `change_template`, `check_template`, `publish_template`, `manage_template_settings` | Organizations that run flows, on a plan with the REST API |
+| Everything else in the API | `moxo_api_search`, `moxo_api_read`, `moxo_api_write` | Plans with the REST API |
+
+A personal access token gets the developer list instead: the reads and writes above plus the rest of the REST API (reports, the audit trail, adding people, uploads, cancelling a flow, agents, triggers and data tables), through its own tools or the catalog.
+
+The server also offers prompts (`/send_an_action`, `/show_my_attention`, `/flow_activity_summary`, `/start_flow_for`) and resources for flows and your attention queue. The hosted server is the source of truth for tool names and schemas; new tools appear without reinstalling the plugin.
 
 ## Notes
 

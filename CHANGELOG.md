@@ -2,8 +2,13 @@
 
 All notable changes to this plugin will be documented here.
 
-## Unreleased
+## 1.8.0
 
+- New skill, `send-an-action`: send a form, an e-signature, a file request or an approval to anyone, by name and email. It finds the person or names someone new, picks the type, attaches the PDF with `add_action_file` (or gives you the "Add the PDF" link), shows Moxo's own summary of the send, and sends only on your yes with `confirm_proposal`. Later it reads what came back with `get_action` (who opened it, the answers with sensitive ones masked, the signed copy and its certificate), and reminds or cancels on your yes. After you connect, it says one line on what you can ask.
+- The description, keywords and Codex card lead with actions: "Send forms, e-signatures, file requests and approvals, track flows, and build workflows in Moxo." Codex gets the prompt "Get a signature on this PDF from a client".
+- `morning-triage` skips the counts line when `get_dashboard_summary` isn't in the tool list, as with browser sign-in.
+- `start-flow-for-client` no longer calls `add_user`, which browser sign-in doesn't get: someone new goes into the start by email and is added when the flow starts. It names the start's fields as the tool does (`roleAssignments` as a list, `customFields`).
+- README: a **Send actions** section, the new skill, and the tool table cut to what each sign-in gets.
 - README: sign in with your browser wherever you can. A token is only for setups with no browser, and there are two kinds: a connection token from Settings → My Conductor → Other AI apps (drafts, and asks before a live change) and a personal access token from Settings → Personal access tokens on plans with the REST API (writes directly).
 
 ## 1.7.0

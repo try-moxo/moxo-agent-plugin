@@ -1,8 +1,8 @@
 {
   "name": "moxo",
   "displayName": "Moxo",
-  "version": "1.7.0",
-  "description": "Track flows, start workflows, complete steps, and design and build new workflows.",
+  "version": "1.8.0",
+  "description": "Send forms, e-signatures, file requests and approvals, track flows, and build workflows in Moxo.",
   "author": {
     "name": "Moxo",
     "email": "support@moxo.com"
@@ -17,7 +17,11 @@
     "business-process",
     "client-portal",
     "approvals",
-    "mcp"
+    "mcp",
+    "e-signature",
+    "forms",
+    "file-request",
+    "document-collection"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",

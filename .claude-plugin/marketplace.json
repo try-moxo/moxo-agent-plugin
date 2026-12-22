@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "moxo",
-      "description": "Track flows, start workflows, complete steps, and design and build new workflows.",
+      "description": "Send forms, e-signatures, file requests and approvals, track flows, and build workflows in Moxo.",
       "source": {
         "source": "github",
         "repo": "try-moxo/moxo-agent-plugin"

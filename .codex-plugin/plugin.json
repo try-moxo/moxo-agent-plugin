@@ -1,7 +1,7 @@
 {
   "name": "moxo",
-  "version": "1.7.0",
-  "description": "Track flows, start workflows, complete steps, and design and build new workflows.",
+  "version": "1.8.0",
+  "description": "Send forms, e-signatures, file requests and approvals, track flows, and build workflows in Moxo.",
   "author": {
     "name": "Moxo",
     "email": "support@moxo.com"
@@ -16,19 +16,24 @@
     "business-process",
     "client-portal",
     "approvals",
-    "mcp"
+    "mcp",
+    "e-signature",
+    "forms",
+    "file-request",
+    "document-collection"
   ],
   "skills": "./skills/",
   "mcpServers": "./.codex-mcp.json",
   "interface": {
     "displayName": "Moxo",
-    "shortDescription": "Track flows, start workflows, complete steps, and design and build new workflows.",
-    "longDescription": "See which Moxo flows need you, start a flow from a template, complete steps, and report on a client's flows. Design a new process in plain words and build it as a Moxo template, with a check, a link and a test run before you publish.",
+    "shortDescription": "Forms, signatures and files",
+    "longDescription": "Get a signature, send a form, collect files or get an approval from anyone, by name and email, and see what came back: who opened it, the answers and the signed copy. Moxo shows the whole send and nothing goes out until you say yes. Track which Moxo flows need you, start a flow from a template, and design a new process in plain words and build it as a Moxo template.",
     "developerName": "Moxo",
     "category": "Productivity",
     "websiteURL": "https://moxo.com",
     "logo": "./assets/logo.png",
     "defaultPrompt": [
+      "Get a signature on this PDF from a client",
       "What's waiting on me in Moxo?",
       "How are the Acme flows doing this month?",
       "Help me design a vendor onboarding workflow in Moxo"
